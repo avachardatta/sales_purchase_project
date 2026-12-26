@@ -77,12 +77,13 @@ BEGIN
 
     -- 4. Discount logic
 	
-	IF p_qty BETWEEN 50 AND 100 THEN 
-		v_discount_percent := 5;
-	ELSEIF p_qty BETWEEN 150 AND 200 THEN 
-		v_discount_percent := 10;
-	ELSEIF p_qty > 200 THEN 
+	-- bands: below 50 = 0%, 50 to 149 = 5%, 150 to 200 = 10%, above 200 = 15%
+	IF p_qty > 200 THEN 
 		v_discount_percent := 15;
+	ELSIF p_qty >= 150 THEN 
+		v_discount_percent := 10;
+	ELSIF p_qty >= 50 THEN 
+		v_discount_percent := 5;
 	ELSE 
 		v_discount_percent := 0;	
 	END IF;
