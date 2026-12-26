@@ -96,8 +96,8 @@ reporting/    # analysis queries: joins, aggregates, GROUP BY/HAVING, subqueries
 
 ## 8. What I fixed and what's next
 
+- **Fixed the discount gap.** `create_order` used to give 0% for quantities 101–149. The bands are now: below 50 = 0%, 50–149 = 5%, 150–200 = 10%, above 200 = 15%.
 - **Fixed a wrong pending-payment query.** Joining raw orders to raw payments on customer repeated each order once per payment and inflated the balance. The query now totals orders and payments separately, then joins them.
-- **Known issue:** the discount rule in `create_order` gives 0% for quantities 101–149 (gap between the 5% and 10% bands); the intended bands need confirming.
 - **In progress:** `Order_Validation` (block an order when stock is too low) is not finished yet.
 - **Next:** load a larger realistic dataset, then add monthly sales trend, customer payment delay (days to pay) and stock turnover.
 
