@@ -2,7 +2,7 @@
 
 CREATE TABLE godown_details
 (
-	gd_godown_code varchar(20) not null,
+	gd_godown_code varchar(20) primary key,
 	gd_godown_name varchar(50) not null,
 	gd_godown_add varchar(200) not null,
 	gd_godown_city varchar(20) not null,
@@ -14,8 +14,6 @@ CREATE TABLE godown_details
 );
 
 SELECT * FROM godown_details;
-
-SELECT * FROM customer_details; 
 
 INSERT INTO godown_details
 (

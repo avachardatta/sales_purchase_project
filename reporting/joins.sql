@@ -57,7 +57,7 @@ SELECT * FROM order_details;
 -- Display customer name and payment details for completed payments.
 
 	
-	SELECT * FROM payment_details
+	SELECT * FROM payment_details;
 	SELECT * FROM customer_details;
 
 

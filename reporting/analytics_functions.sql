@@ -1,12 +1,6 @@
 -- total qty sold per sales_person
 
 
-select * from order_details
-od_sd_userid
-
-SELECT * FROM salesman_details
-sd_userid
-
 
 CREATE OR REPLACE FUNCTION total_sales_per_salesperson (p_salesman_id INT) RETURNS
 TABLE 
@@ -41,7 +35,7 @@ BEGIN
 
 END;
 $$
-LANGUAGE plpgsql
+LANGUAGE plpgsql;
 
 SELECT * FROM total_sales_per_salesperson(1002);
 

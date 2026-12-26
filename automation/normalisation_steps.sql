@@ -1,29 +1,8 @@
-select * from customer_orders
+-- Primary keys are created inside the CREATE TABLE statements in schema/.
+-- This file links the tables with foreign keys, so an order can't point to a
+-- customer, item or salesperson that doesn't exist.
 
-alter table customer_orders 
-drop column co_cust_name
-
-
-
--- 1. customer_details
-ALTER TABLE customer_details ADD PRIMARY KEY (cust_code);
-
--- 2. Items
-ALTER TABLE item_details ADD PRIMARY KEY (id_item_code);
-
--- 3. Salesmen
-ALTER TABLE salesman_details ADD PRIMARY KEY (sd_userid);
-
--- 4. Suppliers
-ALTER TABLE supplier_details ADD PRIMARY KEY (sp_code);
-
--- 5. Godowns
-ALTER TABLE godown_details ADD PRIMARY KEY (gd_godown_code);
-
-
-
-
-
+-- Link Orders to Customers
 ALTER TABLE customer_orders 
 ADD CONSTRAINT fk_co_customer 
 FOREIGN KEY (co_cust_code) REFERENCES customer_details(cust_code);

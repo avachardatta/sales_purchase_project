@@ -1,47 +1,9 @@
+-- Order creation and management
+-- Needs: schema/customer_orders.sql (creates the co_no_seq sequence and the
+-- co_status, co_discount and co_final_amt columns), item_details, customer_details.
 
--- ALTER TABLE order_details DROP COLUMN od_status VARCHAR(20) DEFAULT 'Pending';
--- ALTER TABLE order_details DROP COLUMN od_discount NUMERIC DEFAULT 0;
--- ALTER TABLE order_details DROP COLUMN od_final_amt NUMERIC;
-
-
--- ALTER TABLE customer_orders DROP COLUMN co_status VARCHAR(20) DEFAULT 'Pending';
--- ALTER TABLE customer_orders DROP COLUMN co_discount NUMERIC DEFAULT 0;
--- ALTER TABLE customer_orders DROP COLUMN co_final_amt NUMERIC;
-
-
--- select * from customer_orders
-
--- select * from order_details
-
--- UPDATE order_details 
--- SET od_status = 'Delivered', od_discount = 0, od_final_amt = od_sale_amt;
-
--- UPDATE customer_orders 
--- SET co_status = 'Delivered', co_discount = 0, co_final_amt = co_amt;
-
-
-
--- Order creation and management 
-
-CREATE SEQUENCE IF NOT EXISTS co_no_seq START 145;
-
--- DROP SEQUENCE co_no_seq
-
-
--- Customer Order "Request
-
--- update a customer_order table 
--- status : Pending
--- co_dicount login 
---  if the product qty is greter than 100 then 5 % discount
---  if product qty is > 150 then 10 % 
---  if product qty is > 200 then 15%
---  else 0
-
-select * from salesman_details
-select * from item_details
-
-SELECT * FROM customer_orders
+-- Discount rule used by create_order (by quantity):
+--   below 50 = 0%, 50 to 149 = 5%, 150 to 200 = 10%, above 200 = 15%
 
 CREATE OR REPLACE PROCEDURE create_order(
     p_customer_id VARCHAR, 
@@ -106,56 +68,11 @@ BEGIN
 END;
 $$;
 
+-- Example (creates one pending order, discount 0% for quantity 30):
+-- CALL create_order('AA002', 10005, 30, 1001);
 
-CALL create_order('AA002',10005,30,1001)
-
-
-
--- The Order Validation & Stock Fulfillment
-
-
--- Logic Step A (Check): Call your stock_status function for the requested item_id.
--- Logic Step B (Branching/If-Else):
--- IF Stock is Enough:
--- Insert the row into order_details.
--- Update the status in customer_orders to 'Confirmed'.
--- ELSE (Stock is Low):
--- Do NOT insert into order_details yet.
--- New Action: Insert a record into a purchase_orders table (this is your "restock request").
--- Update the status in customer_orders to 'Awaiting Purchase'.
-
-
-SELECT (stock_status(10001)).*;
-
-
-
-CREATE OR REPLACE PROCEDURE Order_Validation(
-
-
-)
-LANGUAGE plpgsql
-AS $$
-DECLARE
-
-
-
-
-	
-
-
-BEGIN
-
-	stock_status
-
-
-	RAISE NOTICE
-END; 
-$$
-
-
-
-
-
-
-
-
+-- TODO (not finished): Order_Validation
+-- Idea: call stock_status(item) before accepting an order.
+--   IF stock is enough: insert the row into order_details and set the order status to 'Confirmed'.
+--   ELSE: do not insert into order_details; add a restock request in po_details
+--         and set the order status to 'Awaiting Purchase'.

@@ -21,7 +21,7 @@
 	SELECT *
 		FROM item_details;
 		
-ALTER TABLE order_details ADD COLUMN od_item_code INT 
+-- order_details.od_item_code is created in schema/order_details.sql
 
 
 -- UPDATE order_details 
@@ -48,7 +48,7 @@ ALTER TABLE order_details ADD COLUMN od_item_code INT
 -- List all salesmen usernames from
 
 	SELECT sd_usrname
-		FROM salesman_details
+		FROM salesman_details;
 		
 -- Show all suppliers belonging to a specific state
 

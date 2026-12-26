@@ -1,13 +1,8 @@
 -- Payment processing and status updates
+-- Needs: schema/payment_details.sql and schema/payment_type.sql
 
-select * from payment_details
-
-select * from payment_type
-
-
-CREATE SEQUENCE IF NOT EXISTS payment_pd_no START 44;
-
-
+-- payment numbers continue after the 3 sample payments
+CREATE SEQUENCE IF NOT EXISTS payment_pd_no START 4;
 
 CREATE OR REPLACE PROCEDURE update_customer_payment(
 
@@ -37,7 +32,11 @@ BEGIN
 	SELECT pt_code
 	INTO tr_pay_code
 	FROM payment_type
-	WHERE pt_code = tr_pay_code;
+	WHERE pt_code = pay_code;
+
+	IF tr_pay_code IS NULL THEN
+		RAISE EXCEPTION 'Unknown payment type code: %', pay_code;
+	END IF;
 
 
 	-- Create a new payment_id
@@ -52,12 +51,8 @@ BEGIN
     );
 
 	RAISE NOTICE 'Payment recorded successfully!';
-END
-$$
+END;
+$$;
 
-
-select * from payment_type
-CALL update_customer_payment('AA002',144,2,50000);
-
-select * from payment_details
-
+-- Example (records a payment of 50,000 by cheque (code 2) against order 102):
+-- CALL update_customer_payment('AA002', 102, 2, 50000);

@@ -5,10 +5,14 @@
 	SELECT * FROM customer_orders;
 
 	SELECT 
-		co_cust_name
-	FROM customer_orders
+		c.cust_name,
+		o.co_no,
+		o.co_amt
+	FROM customer_orders o
+	JOIN customer_details c
+		ON c.cust_code = o.co_cust_code
 	WHERE
-		co_amt > 
+		o.co_amt > 
 			(SELECT 
 				AVG(co_amt)
 			FROM customer_orders );
@@ -20,15 +24,14 @@
 	SELECT * FROM item_details;
 	
 	SELECT
-		od_item
-	FROM order_details
+		id_item_name
+	FROM item_details
 	WHERE 
-		od_item NOT IN 
+		id_item_code NOT IN 
 				(SELECT 
-					id_item_name 
-				 FROM item_details	
-				 WHERE 
-				 	id_item_code = od_item_code);
+					od_item_code 
+				 FROM order_details
+				 WHERE od_item_code IS NOT NULL);
 	
 	
 -- Find customers who have not made any payment.
@@ -56,7 +59,7 @@
 
 	SELECT * FROM po_details;
 
-	SELECT * FROM supplier_details
+	SELECT * FROM supplier_details;
 	
 	SELECT
 	    s.sp_name,
