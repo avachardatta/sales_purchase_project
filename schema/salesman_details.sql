@@ -1,6 +1,6 @@
 
 CREATE TABLE salesman_details (
-    sd_userid INT,
+    sd_userid INT PRIMARY KEY,
     sd_usrname VARCHAR(50)
 );
 

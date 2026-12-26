@@ -1,6 +1,6 @@
 
 CREATE TABLE supplier_details (
-    sp_code VARCHAR(10),
+    sp_code VARCHAR(10) PRIMARY KEY,
     sp_name VARCHAR(100),
     sp_address VARCHAR(150),
     sp_city VARCHAR(50),
@@ -19,18 +19,6 @@ INSERT INTO supplier_details
 VALUES
 ('SP001','Vision Electronics','12, Tech Park, Andheri West','Mumbai',400053,'Maharashtra','India',8987784512,'vision.elec@gmail.com',1001),
 ('SP002','SoundWave Systems','45, Industrial Area, Goregaon East','Mumbai',400063,'Maharashtra','India',9639874125,'soundwave@gmail.com',1002),
-('SP003','MobileHub Distributors','3rd Floor, Link Road, Malad West','Mumbai',400064,'Maharashtra','India',9702108312,'mobilehub@gmail.com',1003);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+('SP003','MobileHub Distributors','3rd Floor, Link Road, Malad West','Mumbai',400064,'Maharashtra','India',9702108312,'mobilehub@gmail.com',1003),
+('SP004','Urban Furniture Co','21, Furniture Market, Kurla West','Mumbai',400070,'Maharashtra','India',9820011223,'urban.furniture@gmail.com',1004),
+('SP005','GameZone Traders','7, Gaming Plaza, Lamington Road','Mumbai',400007,'Maharashtra','India',9930044556,'gamezone@gmail.com',1005);

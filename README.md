@@ -87,15 +87,19 @@ These are sample figures to test the design, not real company results.
 ## 7. Files
 
 ```
-schema/       # CREATE TABLE + sample INSERTs, one file per table
+run_all.sql   # runs every file below in the right order
+schema/       # CREATE TABLE (with primary keys) + sample INSERTs, one file per table
 automation/   # keys and constraints, stored procedures, functions
 reporting/    # analysis queries: joins, aggregates, GROUP BY/HAVING, subqueries, window functions, business scenarios
 ```
 
 **Run order:** `schema/` files (item, godown, supplier, salesman, customer first; then orders, payments, purchase orders, inventory) → `automation/normalisation_steps.sql` → other `automation/` files → `reporting/`.
 
+**One command:** on an empty database, `psql -d your_database -v ON_ERROR_STOP=1 -f run_all.sql` runs everything in this order. Tested on PostgreSQL 16: no errors, and `create_order`, `create_order_for_central_region`, `update_customer_payment` and `stock_status` all work on the sample data.
+
 ## 8. What I fixed and what's next
 
+- **Made every SQL file run top to bottom.** Added missing semicolons, removed scratch notes, moved primary keys into the `CREATE TABLE` statements (the stock table could not be created before), and added the columns the procedures use (`id_item_price`, `od_item_code`, `co_status`, `co_discount`, `co_final_amt`) plus a few sample customers, suppliers and orders so every foreign key has a parent row. `stock_status` now uses its parameter (it ignored it before).
 - **Fixed the discount gap.** `create_order` used to give 0% for quantities 101–149. The bands are now: below 50 = 0%, 50–149 = 5%, 150–200 = 10%, above 200 = 15%.
 - **Fixed a wrong pending-payment query.** Joining raw orders to raw payments on customer repeated each order once per payment and inflated the balance. The query now totals orders and payments separately, then joins them.
 - **In progress:** `Order_Validation` (block an order when stock is too low) is not finished yet.

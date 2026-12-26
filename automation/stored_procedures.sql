@@ -1,19 +1,8 @@
--- Stored Procedures
--- Implemented procedures to handle core business operations:
--- Order creation and management 
--- Payment processing and status updates 
--- Purchase order handling for suppliers 
--- Salesman assignment to orders 
-
-
-select * from customer_orders
-
-select * from order_details
-
-
--- Order creation and management 
-
-CREATE SEQUENCE IF NOT EXISTS co_no_seq START 144;
+-- Stored procedures
+-- create_order and update_customer_payment live in order_management.sql and payment_management.sql.
+-- stock_status() lives in inventory_management.sql.
+-- This file holds the Central-region order procedure, which also writes the order_details row.
+-- Needs: the schema/ tables and the co_no_seq sequence (created in schema/customer_orders.sql).
 
 CREATE OR REPLACE PROCEDURE create_order_for_central_region(
     p_customer_id VARCHAR, 
@@ -27,7 +16,7 @@ DECLARE
     v_price NUMERIC;
     v_item_name VARCHAR(100);
     v_cust_name VARCHAR(100);
-    v_region VARCHAR(50) := 'Central'; -- Defaulted to 'Central' to fix your error
+    v_region VARCHAR(50) := 'Central'; -- this procedure always books the order to the Central region
     v_new_order_no INT;
 BEGIN
     -- 1. Fetch Item details
@@ -41,20 +30,16 @@ BEGIN
     FROM customer_details
     WHERE cust_code = p_customer_id;
 
-    -- 3. Fetch Salesman region 
-    -- FIX: Check your column name here. If it's not 'sd_region', use the correct one.
-    -- SELECT actual_column_name INTO v_region FROM salesman_details WHERE sd_userid = p_salesperson_id;
-
     v_new_order_no := nextval('co_no_seq');
 
     -- 5. Insert into customer_orders
     INSERT INTO customer_orders (
         co_no, co_oderdate, co_cust_code, co_qty, 
-        co_item_price, co_amt, co_sd_userid
+        co_item_price, co_amt, co_sd_userid, co_final_amt
     )
     VALUES (
         v_new_order_no, CURRENT_DATE, p_customer_id, p_qty, 
-        v_price, (v_price * p_qty), p_salesperson_id
+        v_price, (v_price * p_qty), p_salesperson_id, (v_price * p_qty)
     );
 
     -- 6. Insert into order_details
@@ -73,122 +58,9 @@ BEGIN
 END;
 $$;
 
+-- Example:
+-- CALL create_order_for_central_region('AA002', 10002, 100, 1001);
 
-CALL create_order_for_central_region('AA002',10002,100,1001)
-
-
-
--- Payment processing and status updates
-
-
-
-select * from payment_details
-
-select * from payment_type
-
-
-CREATE SEQUENCE IF NOT EXISTS payment_pd_no START 44;
-
-
-
-CREATE OR REPLACE PROCEDURE update_customer_payment(
-
-	pay_customer_id VARCHAR, 
-    pay_order_no INT, 
-    pay_code INT, 
-    pay_amt NUMERIC
-)
-
-LANGUAGE plpgsql
-AS $$
-DECLARE
-	customer_pay VARCHAR;
-	tr_pay_code INT;
-	new_pay_id INT;
-
-BEGIN
-
-	-- Fetch the customer id
-	SELECT pd_cust_code
-	INTO customer_pay
-	FROM payment_details
-	WHERE pd_cust_code = pay_customer_id
-	LIMIT 1;
-
-	-- Fetch the payment_type
-	SELECT pt_code
-	INTO tr_pay_code
-	FROM payment_type
-	WHERE pt_code = tr_pay_code;
-
-
-	-- Create a new payment_id
-	    new_pay_id := nextval('payment_pd_no');
-
-	    -- 5. Insert into payment_details
-    INSERT INTO payment_details (
-       pd_no , pd_payment_date,pd_order_no, pd_order_amt, pd_pay_code , pd_cust_code
-    )
-    VALUES (
-       new_pay_id , CURRENT_DATE , pay_order_no, pay_amt, pay_code , pay_customer_id
-    );
-
-	RAISE NOTICE 'Payment recorded successfully!';
-END
-$$
-
-
-select * from payment_type
-CALL update_customer_payment('AA002',144,2,50000);
-
-select * from payment_details
-
--- when customer place a order the stock also minus from inventory
-
-
-
--- Purchase order handling for suppliers
-
-SELECT * FROM po_details
-
-select * from inventory_stocks
-
-SELECT * FROM order_details 
-od_userid
-od_sd_userid
-
-SELECT * from item_details 
-id_item_code 
-
-select * from salesman_details 
-sd_userid
-
-
-
--- stock_status() lives in automation/inventory_management.sql (single definition)
-
-select * from item_details
-
-SELECT * FROM inventory_stocks
-
-stock_qty_reamin
-min_godown_stock
-
-
-
-
--- quantity_sold_per_product new function
-
-SELECT (stock_status(10001)).*;
-
--- check stock_qty
--- if order_qty is less than stock advice to place a order 
-
--- to place a order check a min_stock_qty if the stk_qty is <= min qty we will place the order 
-
--- function for update stock_status for every order place ( stock_qty - order_qty)
-
-
-
-
-
+-- Ideas not built yet:
+--   * lower stock in inventory_stocks when an order is placed
+--   * re-order alert when stock falls to a minimum level

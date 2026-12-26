@@ -25,7 +25,7 @@ LEFT JOIN (
     GROUP BY od_item_code
 ) od
     ON id.id_item_code = od.od_item_code
-WHERE id.id_item_code = od_item_code;
+WHERE id.id_item_code = product_id;
 $$
 LANGUAGE SQL;
 
